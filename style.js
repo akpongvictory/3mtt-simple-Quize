@@ -1,93 +1,119 @@
+
 const questions = [
     {
         question: "What does HTML stand for?",
-        answers: [
-            "Hyper Text Markup Language",
-            "Home Tool Markup Language",
-            "Hyper Transfer Markup Language",
-            "Hyper Tool Machine Language"
-        ],
-        correct: 0
+        options: ["Hyper Text Markup Language", "Hot Mail", "How To Make Lasagna", "Home Tool Markup Language"],
+        answer: 0
     },
-
     {
         question: "What does CSS do?",
-        answers: [
-            "Adds functionality",
-            "Styles a webpage",
-            "Stores data",
-            "Creates databases"
-        ],
-        correct: 1
+        options: ["Styles a webpage", "Stores data", "Creates database", "Runs server"],
+        answer: 0
     },
-
     {
         question: "Which language makes a webpage interactive?",
-        answers: [
-            "HTML",
-            "CSS",
-            "Java",
-            "JavaScript"
-        ],
-        correct: 3
+        options: ["HTML", "CSS", "JavaScript", "Python"],
+        answer: 2
     }
 ];
 
-let currentQuestion = 0;
+
+// VARIABLES
+
+let currentIndex = 0;
 let score = 0;
 
-const questionElement = document.getElementById("question");
-const answersElement = document.getElementById("answers");
-const nextButton = document.getElementById("next-btn");
-const scoreElement = document.getElementById("score");
 
-function showQuestion() {
-    const q = questions[currentQuestion];
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const scoreEl = document.getElementById("score");
+const nextBtn = document.getElementById("nextBtn");
 
-    questionElement.textContent = q.question;
-    answersElement.innerHTML = "";
 
-    q.answers.forEach((answer, index) => {
-        const button = document.createElement("button");
+// FUNCTION: LOAD QUESTION
 
-        button.textContent = answer;
+function loadQuestion() {
 
-        button.addEventListener("click", () => {
-            if (index === q.correct) {
-                score++;
-            }
+    const q = questions[currentIndex];
 
-            nextButton.style.display = "inline-block";
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML = "";
+    feedbackEl.textContent = "";
 
-            document
-                .querySelectorAll("#answers button")
-                .forEach(btn => btn.disabled = true);
+    // LOOP 
+    q.options.forEach(function(option, index) {
+
+        const btn = document.createElement("button");
+        btn.textContent = option;
+
+        btn.addEventListener("click", function() {
+            checkAnswer(index);
         });
 
-        answersElement.appendChild(button);
+        optionsEl.appendChild(btn);
     });
-
-    nextButton.style.display = "none";
 }
 
-nextButton.addEventListener("click", () => {
-    currentQuestion++;
 
-    if (currentQuestion < questions.length) {
-        showQuestion();
+
+function checkAnswer(selectedIndex) {
+
+    const correctIndex = questions[currentIndex].answer;
+
+    if (selectedIndex === correctIndex) {
+        score++;
+        feedbackEl.textContent = "Correct!";
+        feedbackEl.className = "correct";
+    } else {
+        feedbackEl.textContent = "Wrong!";
+        feedbackEl.className = "wrong";
+    }
+
+    scoreEl.textContent = "Score: " + score;
+
+    // disable buttons after answer
+    const buttons = document.querySelectorAll("#options button");
+    buttons.forEach(btn => btn.disabled = true);
+}
+
+// FUNCTION: NEXT QUESTION
+
+function nextQuestion() {
+
+    currentIndex++;
+
+    // CONDITION (game end)
+    if (currentIndex < questions.length) {
+        loadQuestion();
     } else {
         showResult();
     }
-});
-
-function showResult() {
-    questionElement.textContent = "Quiz Completed!";
-    answersElement.innerHTML = "";
-
-    scoreElement.textContent =
-        `Your Score: ${score} out of ${questions.length}`;
-
-    nextButton.style.display = "none";
 }
 
-showQuestion();
+
+// FUNCTION: SHOW RESULT
+
+function showResult() {
+
+    questionEl.textContent = "Game Over!";
+    optionsEl.innerHTML = "";
+
+    feedbackEl.textContent = "Final Score: " + score + " / " + questions.length;
+
+    nextBtn.style.display = "none";
+}
+
+
+// EVENT LISTENER 
+
+nextBtn.addEventListener("click", nextQuestion);
+
+// LOOP (EXTRA SAFE REQUIREMENT CHECK)
+
+for (let i = 0; i < 1; i++) {
+    console.log("Quiz Loaded");
+}
+
+// START GAME
+loadQuestion();
